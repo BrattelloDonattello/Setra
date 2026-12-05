@@ -31,6 +31,29 @@ struct ActiveWorkoutView: View {
         .task {
             await viewModel.loadPreviousPerfomance()
         }
+        .sheet(isPresented: $viewModel.isShowingSummary) {
+            if let summary = viewModel.workoutSummary {
+                WorkoutSummaryView(summary: summary, programName: viewModel.workout.programName) {
+                    viewModel.isShowingSummary = false
+                    coordinator.pop()
+                }
+            }
+        }
+        .alert(
+            "Unable to finish workout§",
+            isPresented: Binding(
+                get: { viewModel.errorMessage != nil },
+                set: { if !$0 { viewModel.errorMessage = nil }
+                }
+            )
+        ) {
+            Button("OK", role: .cancel) {
+                viewModel.errorMessage = nil
+            }
+        } message: {
+            Text(viewModel.errorMessage ?? "")
+        }
+
     }
     
     @ViewBuilder
@@ -109,25 +132,24 @@ struct ActiveWorkoutView: View {
     private var finishButton: some View {
         Button {
             Task {
-                let success = await viewModel.finish()
-                
-                if success {
-                    coordinator.finishWorkoutFlow()
-                }
+                await viewModel.finishWorkout()
             }
         } label: {
-            if viewModel.isFinishing {
-                ProgressView()
-                    .tint(.black)
-            } else {
-                Text("Finish Workout")
-                    .font(.headline)
+            HStack {
+                if viewModel.isFinishingWorkout {
+                    ProgressView()
+                        .tint(.black)
+                } else {
+                    Text("Finish Workout")
+                        .font(.headline)
+                }
             }
+            .foregroundStyle(.black)
+            .frame(maxWidth: .infinity)
+            .frame(height: 54)
+            .background(.green)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
         }
-        .foregroundStyle(.black)
-        .frame(maxWidth: .infinity)
-        .frame(height: 54)
-        .background(.green)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .disabled(viewModel.isFinishingWorkout)
     }
 }

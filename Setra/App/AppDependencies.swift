@@ -50,7 +50,12 @@ final class AppDependencies {
     }
     
     func makeActiveWorkoutViewModel(workout: WorkoutSession) -> ActiveWorkoutViewModel {
-        ActiveWorkoutViewModel(workout: workout, finishWorkoutUseCase: makeFinishWorkoutUseCase(), getLastPerfomanceUseCase: makeGetLastPerfomanceUseCase())
+        ActiveWorkoutViewModel(
+            workout: workout,
+            finishWorkoutUseCase: makeFinishWorkoutUseCase(),
+            getLastPerfomanceUseCase: makeGetLastPerfomanceUseCase(),
+            calculateWorkoutSummaryUseCase: makeCalculateWorkoutSummaryUseCase()
+        )
     }
     
     func makeGetWorkoutHistoryUseCase() -> GetWorkoutHistoryUseCase {
@@ -71,5 +76,9 @@ final class AppDependencies {
     
     func makeGetLastPerfomanceUseCase() -> GetLastPerfomanceUseCase {
         DefaultGetLastPerfomanceUseCase(repository: workoutRepository)
+    }
+    
+    func makeCalculateWorkoutSummaryUseCase() -> CalculateWorkoutSummaryUseCase {
+        DefaultCalculateWorkoutSummaryUseCase()
     }
 }
