@@ -7,10 +7,16 @@ final class ActiveWorkoutViewModel {
     private(set) var workout: WorkoutSession
     private(set) var previousPerformance: [UUID: WorkoutExercise] = [:]
     private(set) var isFinishing = false
+    private(set) var workoutSummary: WorkoutSummary?
+    
+    var isShowingSummary = false
+    var isFinishingWorkout = false
+    
     var errorMessage: String?
     
     private let finishWorkoutUseCase: FinishWorkoutUseCase
     private let getLastPerfomanceUseCase: GetLastPerfomanceUseCase
+    private let calculateWorkoutSummaryUseCase: CalculateWorkoutSummaryUseCase
     
     var elapsedTime: TimeInterval {
         Date().timeIntervalSince(workout.startedAt)
@@ -19,11 +25,13 @@ final class ActiveWorkoutViewModel {
     init(
         workout: WorkoutSession,
         finishWorkoutUseCase: FinishWorkoutUseCase,
-        getLastPerfomanceUseCase: GetLastPerfomanceUseCase
+        getLastPerfomanceUseCase: GetLastPerfomanceUseCase,
+        calculateWorkoutSummaryUseCase: CalculateWorkoutSummaryUseCase
     ) {
         self.workout = workout
         self.finishWorkoutUseCase = finishWorkoutUseCase
         self.getLastPerfomanceUseCase = getLastPerfomanceUseCase
+        self.calculateWorkoutSummaryUseCase = calculateWorkoutSummaryUseCase
     }
     
     func updateWeight(exerciseID: UUID, setID: UUID, weight: Double) {
@@ -178,5 +186,29 @@ final class ActiveWorkoutViewModel {
         }
         
         return sortedSets[setIndex]
+    }
+    
+    func finishWorkout() async {
+        guard !isFinishingWorkout else {
+            return
+        }
+        
+        isFinishingWorkout = true
+        
+        defer {
+            isFinishingWorkout = false
+        }
+        
+        do {
+            workout.finishedAt = Date()
+            
+            try await finishWorkoutUseCase.execute(workout: workout)
+            
+            workoutSummary = calculateWorkoutSummaryUseCase.execute(workout: workout)
+            
+            isShowingSummary = true
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 }
