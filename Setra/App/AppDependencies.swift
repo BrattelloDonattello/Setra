@@ -81,4 +81,15 @@ final class AppDependencies {
     func makeCalculateWorkoutSummaryUseCase() -> CalculateWorkoutSummaryUseCase {
         DefaultCalculateWorkoutSummaryUseCase()
     }
+    
+    func makeCalculatePersonalRecordsUseCase() -> CalculatePersonalRecordsUseCase {
+        DefaultCalculatePersonalRecordsUseCase()
+    }
+    
+    func makePersonalRecordsViewModel() -> PersonalRecordsViewModel {
+        PersonalRecordsViewModel(
+            workoutRepository: workoutRepository,
+            calculatePersonalRecordsUseCase: makeCalculatePersonalRecordsUseCase()
+        )
+    }
 }
