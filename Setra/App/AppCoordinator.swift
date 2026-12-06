@@ -59,4 +59,8 @@ final class AppCoordinator {
     func openWorkoutDetails(id: UUID) {
         historyPath.append(AppRoute.workoutDetails(id))
     }
+    
+    func navigateInHistory(to route: AppRoute) {
+        historyPath.append(route)
+    }
 }

@@ -37,6 +37,8 @@ struct MainTabView: View {
                             }
                         case .workoutDetails:
                             EmptyView()
+                        case .personalRecords:
+                            EmptyView()
                         }
                     }
             }
@@ -54,6 +56,8 @@ struct MainTabView: View {
                         switch route {
                         case .workoutDetails(let workoutID):
                             WorkoutDetailsView(viewModel: dependencies.makeWorkoutDetailsViewModel(workoutID: workoutID))
+                        case .personalRecords:
+                            PersonalRecordsView(viewModel: dependencies.makePersonalRecordsViewModel())
                         default:
                             EmptyView()
                         }

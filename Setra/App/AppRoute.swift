@@ -6,4 +6,5 @@ enum AppRoute: Hashable {
     case programDetails(UUID)
     case activeWorkout
     case workoutDetails(UUID)
+    case personalRecords
 }

@@ -63,15 +63,37 @@ struct WorkoutHistoryView: View {
     }
     
     private var workoutList: some View {
-        List(viewModel.workouts) { workout in
+        VStack(spacing: 16) {
             Button {
-                coordinator.openWorkoutDetails(id: workout.id)
+                coordinator.navigateInHistory(to: .personalRecords)
             } label: {
-                workoutRow(workout)
+                HStack {
+                    Image(systemName: "trophy.fill")
+                        .foregroundStyle(.green)
+                    
+                    Text("Personal Records")
+                        .foregroundStyle(.black)
+                    
+                    Spacer()
+                    
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(.gray)
+                }
+                .padding()
+                .background(Color.white.opacity(0.06))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
             }
-            .buttonStyle(.plain)
+            
+            List(viewModel.workouts) { workout in
+                Button {
+                    coordinator.openWorkoutDetails(id: workout.id)
+                } label: {
+                    workoutRow(workout)
+                }
+                .buttonStyle(.plain)
+            }
+            .listStyle(.plain)
         }
-        .listStyle(.plain)
     }
     
     private func workoutRow(_ workout: WorkoutSession) -> some View {
